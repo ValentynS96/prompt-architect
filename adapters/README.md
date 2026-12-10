@@ -12,9 +12,9 @@ These tools read `SKILL.md` natively. No adapter needed — just install to thei
 
 | Tool | Install method |
 |------|---------------|
-| **Claude Code** | `npm install -g @ckelsoe/prompt-architect` or `/plugin marketplace add ckelsoe/prompt-architect` |
-| **ChatGPT** | Download [`prompt-architect.zip`](https://github.com/ckelsoe/prompt-architect/releases/latest/download/prompt-architect.zip) → Profile → Skills → New skill → Upload from your computer |
-| **Gemini CLI** | `gemini skills install https://github.com/ckelsoe/prompt-architect.git` |
+| **Claude Code** | `node scripts/install.js --claude` or `/plugin marketplace add ValentynS96/prompt-architect` |
+| **ChatGPT** | Build `prompt-architect.zip` with `node scripts/build-skill.js` → Profile → Skills → New skill → Upload from your computer |
+| **Gemini CLI** | `gemini skills install https://github.com/ValentynS96/prompt-architect.git` |
 | **Cursor** | Copy `skills/prompt-architect/` to `.agents/skills/` or `.cursor/skills/` in your project |
 | **GitHub Copilot** | Copy `skills/prompt-architect/` to `.github/skills/` or `~/.copilot/skills/` |
 | **OpenAI Codex** | Copy `skills/prompt-architect/` to `.agents/skills/` in your project |
@@ -22,9 +22,10 @@ These tools read `SKILL.md` natively. No adapter needed — just install to thei
 | **Zoo Code** | Copy `skills/prompt-architect/` to `.agents/skills/` or `~/.agents/skills/` |
 | **Kiro, Amp, Junie, Goose, OpenHands, etc.** | Copy to `~/.agents/skills/` (universal path) |
 
-Or use the interactive installer to auto-detect and install:
+Or use the interactive installer to auto-detect and install (from a clone of this repository):
 ```bash
-npx @ckelsoe/prompt-architect
+npm install --ignore-scripts
+node scripts/install.js
 ```
 
 ### Windsurf
@@ -43,10 +44,10 @@ cat adapters/for-windsurf.md >> ./.windsurfrules
 
 Use `system-prompt.md` as your system prompt. Works with OpenAI API, Anthropic API, Google Gemini API, or any tool with a system prompt / custom instructions field.
 
-**Direct link:** [system-prompt.md on GitHub](https://raw.githubusercontent.com/ckelsoe/prompt-architect/main/adapters/system-prompt.md)
+**Direct link:** [system-prompt.md on GitHub](system-prompt.md)
 
 **For ChatGPT Custom GPTs** (free/personal plans without Skills support):
-1. Open the [system-prompt.md](https://raw.githubusercontent.com/ckelsoe/prompt-architect/main/adapters/system-prompt.md) link
+1. Open the [system-prompt.md](system-prompt.md) link
 2. Copy the entire contents
 3. Go to [chat.openai.com](https://chat.openai.com) → Explore GPTs → Create a GPT → Configure
 4. Paste into the "Instructions" field
@@ -71,5 +72,3 @@ In v2.x, this folder contained adapters for Cursor, GitHub Copilot, OpenAI Codex
 - `for-github-copilot.md` → Copilot now scans `.github/skills/` and `~/.copilot/skills/`
 - `for-openai-codex-cli.md` → Codex now scans `.agents/skills/`
 - `for-gemini-cli.md` → Gemini CLI scans `~/.gemini/skills/` and `~/.agents/skills/`
-
-If you need these for legacy setups, check the [v2.1.4 release](https://github.com/ckelsoe/prompt-architect/tree/v2.1.4/adapters).

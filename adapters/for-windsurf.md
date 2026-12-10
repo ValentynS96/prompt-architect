@@ -5,7 +5,7 @@
 Copy this file's contents into `.windsurfrules` in your project root.
 
 ```bash
-cat node_modules/@ckelsoe/claude-skill-prompt-architect/adapters/for-windsurf.md >> .windsurfrules
+cat prompt-architect/adapters/for-windsurf.md >> .windsurfrules
 ```
 
 **Important**: If you already have a `.windsurfrules` file, use `>>` to append, not `>` to overwrite.

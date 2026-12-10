@@ -8,9 +8,9 @@
  * for postinstall hooks and CI environments.
  *
  * Usage:
- *   npx @ckelsoe/prompt-architect          # Interactive multi-agent install
- *   npx @ckelsoe/prompt-architect --all    # Install to all detected agents
- *   npx @ckelsoe/prompt-architect --claude # Install to Claude Code only
+ *   node scripts/install.js            # Interactive multi-agent install
+ *   node scripts/install.js --all      # Install to all detected agents
+ *   node scripts/install.js --claude   # Install to Claude Code only
  */
 
 const fs = require('fs');
@@ -20,7 +20,7 @@ const { execSync } = require('child_process');
 
 // Configuration
 const SKILL_NAME = 'prompt-architect';
-const PACKAGE_NAME = '@ckelsoe/prompt-architect';
+const PACKAGE_NAME = 'prompt-architect';
 const SKILL_SOURCE_DIR = 'skills';
 
 // ─── Agent Registry ──────────────────────────────────────────────
@@ -233,9 +233,9 @@ function showHelp() {
   Prompt Architect v${version} — Multi-Agent Installer
 
   Usage:
-    npx ${PACKAGE_NAME}                Interactive multi-agent install
-    npx ${PACKAGE_NAME} --all          Install to all detected agents
-    npx ${PACKAGE_NAME} --claude       Install to Claude Code only
+    node scripts/install.js            Interactive multi-agent install
+    node scripts/install.js --all      Install to all detected agents
+    node scripts/install.js --claude   Install to Claude Code only
 
   Agent flags (skip interactive, install to specified targets):
     --claude       Claude Code (~/.claude/skills/)
@@ -422,7 +422,7 @@ async function main() {
 
   if (!sourcePath) {
     console.error(`\n  \x1b[31mError: Could not find ${SKILL_NAME} skill files.\x1b[0m`);
-    console.error(`  Try reinstalling: npm install -g ${PACKAGE_NAME}\n`);
+    console.error(`  Try cloning again: git clone https://github.com/ValentynS96/prompt-architect.git\n`);
     process.exit(1);
   }
 
@@ -489,7 +489,7 @@ async function main() {
     }
   }
   log('');
-  log(`  For multi-agent install: \x1b[36mnpx ${PACKAGE_NAME}\x1b[0m`);
+  log(`  For multi-agent install: \x1b[36mnode scripts/install.js\x1b[0m`);
   log('');
 }
 

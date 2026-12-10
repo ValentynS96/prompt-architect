@@ -110,7 +110,7 @@ This release makes the **emission contract** explicit and consistent across the 
 ## [3.2.2] - 2026-03-30
 
 ### Added
-- Prominent Quick Start at the top of the README with the `npx @ckelsoe/prompt-architect` command
+- Prominent Quick Start at the top of the README with the `npx` install command
 - Codex CLI installation instructions via `$skill-installer install`
 - `/install-skill` documented as the primary Claude Code installation method, with the plugin marketplace commands retained for update support
 
@@ -158,7 +158,7 @@ This release makes the **emission contract** explicit and consistent across the 
 
 ### Added
 - **`.skill` builder**: `scripts/build-skill.js` and `npm run build:skill` produce a ZIP for ChatGPT upload
-- **`bin` entry**: `npx @ckelsoe/prompt-architect` runs the installer directly
+- **`bin` entry**: `npx` runs the installer directly
 
 ### Changed
 - `package.json` `files` array now ships `skills/`, `.claude-plugin/`, and `MIGRATION.md`
@@ -169,7 +169,7 @@ This release makes the **emission contract** explicit and consistent across the 
 ## [3.0.0] - 2026-03-24
 
 ### Breaking Changes
-- **Package renamed**: `@ckelsoe/claude-skill-prompt-architect` → `@ckelsoe/prompt-architect`
+- **Package renamed**: `claude-skill-prompt-architect` → `prompt-architect`
 - **Directory restructured**: `prompt-architect/` moved to `skills/prompt-architect/` for Claude Code plugin system compatibility
 
 ### Added
@@ -419,7 +419,6 @@ The framework selection system in SKILL.md was completely restructured:
 
 ## Links
 
-- [npm Package](https://www.npmjs.com/package/@ckelsoe/prompt-architect)
-- [GitHub Repository](https://github.com/ckelsoe/prompt-architect)
-- [Issue Tracker](https://github.com/ckelsoe/prompt-architect/issues)
-- [Contributing Guidelines](https://github.com/ckelsoe/prompt-architect/blob/main/README.md#contributing)
+- [GitHub Repository](https://github.com/ValentynS96/prompt-architect)
+- [Issue Tracker](https://github.com/ValentynS96/prompt-architect/issues)
+- [Contributing Guidelines](https://github.com/ValentynS96/prompt-architect#участь-у-розробці)
