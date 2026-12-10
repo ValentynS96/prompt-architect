@@ -1,0 +1,35 @@
+name: Publish skill zip
+
+# Keeps a ready-to-install archive of skills/prompt-architect/ at a fixed URL:
+#   https://github.com/ValentynS96/prompt-architect/releases/download/skill/prompt-architect.zip
+# The archive contains a single top-level folder, prompt-architect/, so it can be
+# unpacked straight into a skills directory or uploaded to the Claude app as is.
+
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Build prompt-architect.zip
+        run: cd skills && zip -r -X ../prompt-architect.zip prompt-architect
+
+      - name: Upload to the "skill" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view skill >/dev/null 2>&1; then
+            gh release create skill --title "prompt-architect skill" \
+              --notes "Готовий до встановлення архів скіла. Оновлюється автоматично після кожної зміни скіла в гілці main. Інструкції — у README."
+          fi
+          gh release upload skill prompt-architect.zip --clobber
