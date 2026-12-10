@@ -1,5 +1,16 @@
 # Prompt Architect
 
+> **Modified copy.** This repository is based on [ckelsoe/prompt-architect](https://github.com/ckelsoe/prompt-architect) v3.5.1 (MIT). The only change: the skill `description` in `skills/prompt-architect/SKILL.md` also lists Russian and Ukrainian trigger phrases («улучши промпт», «составь промпт», «покращ промпт», …), so the skill activates more reliably on requests in those languages.
+>
+> The `npx @ckelsoe/prompt-architect` commands below install the **original** package without these triggers. To install this version into Claude Code:
+>
+> ```bash
+> git clone https://github.com/ValentynS96/prompt-architect.git
+> node prompt-architect/scripts/install.js --claude
+> ```
+>
+> Use `--claude --project` instead to install into the current project's `.claude/skills/` only.
+
 Transform vague prompts into expert-level, structured prompts using 31 frameworks across 7 intent categories.
 
 Works with **Claude Code, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, Windsurf, OpenAI Codex**, and [30+ Agent Skills compatible tools](https://agentskills.io).
