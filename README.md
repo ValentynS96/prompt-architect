@@ -1,1083 +1,1008 @@
 # Prompt Architect
 
-> **Modified copy.** This repository is based on [ckelsoe/prompt-architect](https://github.com/ckelsoe/prompt-architect) v3.5.1 (MIT). The only change: the skill `description` in `skills/prompt-architect/SKILL.md` also lists Russian and Ukrainian trigger phrases («улучши промпт», «составь промпт», «покращ промпт», …), so the skill activates more reliably on requests in those languages.
->
-> The `npx @ckelsoe/prompt-architect` commands below install the **original** package without these triggers. To install this version into Claude Code:
->
-> ```bash
-> git clone https://github.com/ValentynS96/prompt-architect.git
-> node prompt-architect/scripts/install.js --claude
-> ```
->
-> Use `--claude --project` instead to install into the current project's `.claude/skills/` only.
+Перетворює розмиті промпти на чіткі, структуровані промпти експертного рівня за допомогою 31 фреймворку в 7 категоріях намірів.
 
-Transform vague prompts into expert-level, structured prompts using 31 frameworks across 7 intent categories.
+Працює з **Claude Code, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, Windsurf, OpenAI Codex** та [іншими інструментами, сумісними з Agent Skills](https://agentskills.io).
 
-Works with **Claude Code, ChatGPT, Gemini CLI, Cursor, GitHub Copilot, Windsurf, OpenAI Codex**, and [30+ Agent Skills compatible tools](https://agentskills.io).
+Розуміє запити українською, російською та англійською: скіл активується на фрази на кшталт «покращ промпт», «склади промпт», «улучши промпт», «improve this prompt».
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![npm](https://img.shields.io/npm/v/@ckelsoe/prompt-architect)](https://www.npmjs.com/package/@ckelsoe/prompt-architect) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io) [![Available on CodeGuilds](https://img.shields.io/badge/Available_on-CodeGuilds-6366f1)](https://codeguilds.dev/packages/prompt-architect)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue)](https://agentskills.io)
 
-## Quick Start
+**Розробник:** [ValentynS96](https://github.com/ValentynS96)
+
+## Швидкий старт
+
+Потрібні `git` і Node.js 20.19 або новіший.
 
 ```bash
-npx @ckelsoe/prompt-architect
+git clone https://github.com/ValentynS96/prompt-architect.git
+cd prompt-architect
+node scripts/install.js --claude
 ```
 
-The interactive installer detects your AI agents (Claude Code, Gemini CLI, Cursor, Copilot, Codex, and more) and lets you choose where to install.
+Скіл буде встановлено в `~/.claude/skills/prompt-architect/`. Щоб встановити його лише в поточний проєкт (`.claude/skills/`), запустіть інсталятор з тієї папки проєкту з прапорцем `--project`:
 
-> **Tip:** Use `npx` rather than `npm install`. Both work — `npm install` runs the same installer via the postinstall hook and installs to every agent it detects — but only `npx` gives you the interactive menu to choose specific targets.
-
-> Published on the public npm registry. **No authentication required.**
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Example Transformation](#example-transformation)
-- [Supported Frameworks](#supported-frameworks)
-- [Quick Start](#quick-start)
-- [Installation](#installation)
-- [Verifying Your Installation](#verifying-your-installation)
-- [Updating](#updating)
-- [Usage](#usage)
-- [Framework Selection Guide](#framework-selection-guide)
-- [Project Structure](#project-structure)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [Support](#support)
-- [License](#license)
-
----
-
-## Overview
-
-Prompt Architect is an [Agent Skills](https://agentskills.io) compatible skill that elevates your prompting capabilities through:
-
-- **Intelligent Analysis** - Evaluates prompts across 5 quality dimensions (clarity, specificity, context, completeness, structure)
-- **Framework Recommendation** - Suggests the best framework(s) for your specific use case with clear reasoning
-- **Guided Dialogue** - Asks targeted clarifying questions to gather missing information progressively
-- **Systematic Application** - Applies selected framework to transform your prompt
-- **Iterative Refinement** - Continues improving based on feedback until perfect
-
-**Target Audience:**
-- Developers using AI coding agents (Claude Code, Gemini CLI, Cursor, Copilot, etc.)
-- Prompt engineers optimizing LLM interactions
-- AI practitioners seeking systematic prompt improvement
-- Teams wanting consistent, high-quality prompts
-
----
-
-## Key Features
-
-### 31 Frameworks Across 7 Intent Categories
-
-| Framework | Best For | Complexity |
-|-----------|----------|------------|
-| **CO-STAR** | Content creation, writing tasks | High |
-| **RISEN** | Multi-step processes, procedures | High |
-| **CRISPE** | Comprehensive prompts with multiple output variants | High |
-| **BROKE** | Business deliverables with OKR-style measurable outcomes | Medium |
-| **RISE-IE** | Data analysis, transformations (Input-Expectation) | Medium |
-| **RISE-IX** | Content creation with examples (Instructions-Examples) | Medium |
-| **TIDD-EC** | High-precision tasks with explicit dos/don'ts | Medium |
-| **RACE** | Expert tasks requiring role + context + outcome clarity | Medium |
-| **CARE** | Constraint-driven tasks with explicit rules and examples | Medium |
-| **CTF** | Simple tasks where situational context drives the prompt | Low |
-| **RTF** | Simple, focused tasks where expertise framing matters | Low |
-| **APE** | Ultra-minimal one-off prompts | Low |
-| **BAB** | Rewriting, refactoring, transforming existing content | Low |
-| **Tree of Thought** | Decisions requiring exploration of multiple approaches | Medium |
-| **ReAct** | Agentic / tool-use tasks with iterative reasoning | Medium |
-| **Skeleton of Thought** | Structured long-form content (outline-first) | Medium |
-| **Step-Back** | Principle-grounded reasoning (abstract first, then specific) | Medium |
-| **Least-to-Most** | Compositional multi-hop problems (simplest first) | Medium |
-| **Plan-and-Solve (PS+)** | Zero-shot numerical/calculation reasoning | Low |
-| **Chain of Thought** | Reasoning, problem-solving | Medium |
-| **Self-Consistency** | Robust answers: sample many reasoning paths, majority-vote | Medium |
-| **Chain of Density** | Summarization at fixed length, maximum information density | Medium |
-| **Iterative Compression** | Shortening text toward a target length | Low |
-| **Self-Refine** | Iterative output quality improvement (any task) | Medium |
-| **CAI Critique-Revise** | Principle-based critique and revision (Anthropic) | Medium |
-| **Devil's Advocate** | Strongest opposing argument against a position | Low |
-| **Pre-Mortem** | Assume failure, identify specific causes | Low |
-| **RCoT** | Verify reasoning by reconstructing the question | Medium |
-| **Chain-of-Verification** | Fact-check a draft by verifying each claim independently | Medium |
-| **RPEF** | Recover/reconstruct a prompt from an existing output | Low |
-| **Reverse Role Prompting** | AI interviews you before executing | Low |
-
-**Composable technique** (layered onto any framework, not one of the 31): **Few-shot / in-context examples** — the discipline of adding well-chosen, well-ordered worked examples to a prompt.
-
-### Quality Scoring System
-
-Every prompt is evaluated across:
-- **Clarity** (1-10): Is the goal clear and unambiguous?
-- **Specificity** (1-10): Are requirements detailed enough?
-- **Context** (1-10): Is background information provided?
-- **Completeness** (1-10): Are all necessary elements present?
-- **Structure** (1-10): Is the prompt well-organized?
-
-### Progressive Disclosure
-
-- Asks 3-5 targeted questions at a time (never overwhelming)
-- Adapts questions based on framework selection
-- Builds understanding iteratively
-- Confirms assumptions before proceeding
-
-### Continuous Iteration
-
-- Shows before/after comparisons with explanations
-- Refines based on your feedback
-- Can switch frameworks if initial choice doesn't fit
-- Continues until you're satisfied
-
----
-
-## Example Transformation
-
-### Before
-```
-"Write about machine learning"
+```bash
+node /шлях/до/prompt-architect/scripts/install.js --claude --project
 ```
 
-**Analysis Scores:**
-- Clarity: 2/10 (vague goal)
-- Specificity: 1/10 (no details)
-- Context: 0/10 (no background)
-- Completeness: 2/10 (missing most elements)
-- Structure: 3/10 (single sentence)
-- **Overall: 1.6/10**
+Після встановлення відкрийте нову сесію агента — скіли підвантажуються на її старті.
+
+> **Важливо:** не запускайте в цій папці звичайний `npm install`. Хук `postinstall` одразу встановить скіл у **всі** знайдені агенти (Claude Code, Gemini CLI, `~/.agents`, Windsurf). Якщо потрібне інтерактивне меню вибору агентів, встановіть залежності без хуків:
+>
+> ```bash
+> npm install --ignore-scripts
+> node scripts/install.js
+> ```
 
 ---
 
-### After (CO-STAR Framework)
+## Зміст
 
-```
-CONTEXT:
-Creating content for a business blog aimed at C-level executives exploring
-how AI/ML could benefit their organizations. Readers understand business
-strategy but have limited technical ML knowledge. Part of an emerging
-technologies series.
-
-OBJECTIVE:
-Create an engaging article helping executives understand practical machine
-learning applications relevant to their companies. Focus on demonstrating
-tangible business value and real-world implementation without overwhelming
-technical details.
-
-STYLE:
-Professional blog style combining narrative with bullet points. Include 2-3
-real-world case studies. Structure with clear subheadings every 150-200 words.
-Balance storytelling with concrete information. Avoid jargon; when necessary,
-provide plain-language explanations.
-
-TONE:
-Professional yet approachable and conversational. Confident and authoritative
-without being condescending. Practical and business-focused rather than
-theoretical.
-
-AUDIENCE:
-C-suite executives and senior managers at mid-to-large enterprises who:
-- Make strategic technology investment decisions
-- Understand business metrics and ROI
-- Have limited technical ML knowledge
-- Value practical examples over theory
-
-RESPONSE FORMAT:
-800-word article structured as:
-- Compelling headline (10 words max)
-- Brief hook (2-3 sentences)
-- 3-4 main sections with descriptive subheadings
-- Mix of paragraphs and bullet points
-- Clear call-to-action conclusion
-```
-
-**Result Scores:**
-- Clarity: 9/10
-- Specificity: 9/10
-- Context: 10/10
-- Completeness: 9/10
-- Structure: 9/10
-- **Overall: 8.8/10**
+- [Огляд](#огляд)
+- [Ключові можливості](#ключові-можливості)
+- [Приклад перетворення](#приклад-перетворення)
+- [Підтримувані фреймворки](#підтримувані-фреймворки)
+- [Встановлення](#встановлення)
+- [Перевірка встановлення](#перевірка-встановлення)
+- [Оновлення](#оновлення)
+- [Використання](#використання)
+- [Посібник з вибору фреймворку](#посібник-з-вибору-фреймворку)
+- [Структура проєкту](#структура-проєкту)
+- [Документація](#документація)
+- [Участь у розробці](#участь-у-розробці)
+- [Ліцензія](#ліцензія)
+- [Підтримка](#підтримка)
 
 ---
 
-## Supported Frameworks
+## Огляд
+
+Prompt Architect — скіл, сумісний зі стандартом [Agent Skills](https://agentskills.io), який підсилює роботу з промптами завдяки:
+
+- **Аналізу** — оцінює промпт за 5 вимірами якості (ясність, конкретність, контекст, повнота, структура)
+- **Рекомендації фреймворку** — пропонує найкращий фреймворк для вашого завдання й пояснює вибір
+- **Керованому діалогу** — ставить цілеспрямовані уточнювальні запитання, щоб поступово зібрати відсутню інформацію
+- **Систематичному застосуванню** — перебудовує промпт за обраним фреймворком
+- **Ітеративному доопрацюванню** — продовжує покращувати промпт за вашими відгуками
+
+**Для кого:**
+- Розробники, які працюють з ШІ-агентами (Claude Code, Gemini CLI, Cursor, Copilot тощо)
+- Промпт-інженери, що оптимізують взаємодію з LLM
+- Фахівці, яким потрібен системний підхід до покращення промптів
+- Команди, що хочуть стабільно якісних промптів
+
+---
+
+## Ключові можливості
+
+### 31 фреймворк у 7 категоріях намірів
+
+| Фреймворк | Найкраще підходить для | Складність |
+|-----------|------------------------|------------|
+| **CO-STAR** | Створення контенту, письмові завдання | Висока |
+| **RISEN** | Багатокрокові процеси, процедури | Висока |
+| **CRISPE** | Комплексні промпти з кількома варіантами результату | Висока |
+| **BROKE** | Бізнес-результати з вимірюваними показниками (у стилі OKR) | Середня |
+| **RISE-IE** | Аналіз і перетворення даних (Input-Expectation) | Середня |
+| **RISE-IX** | Створення контенту за зразками (Instructions-Examples) | Середня |
+| **TIDD-EC** | Високоточні завдання з явними «робити / не робити» | Середня |
+| **RACE** | Експертні завдання, де потрібні роль + контекст + чіткий результат | Середня |
+| **CARE** | Завдання з явними правилами та прикладами | Середня |
+| **CTF** | Прості завдання, де головне — ситуаційний контекст | Низька |
+| **RTF** | Прості сфокусовані завдання, де важлива експертна роль | Низька |
+| **APE** | Ультракороткі разові промпти | Низька |
+| **BAB** | Переписування, рефакторинг, перетворення наявного контенту | Низька |
+| **Tree of Thought** | Рішення, що потребують порівняння кількох підходів | Середня |
+| **ReAct** | Агентні завдання з інструментами та ітеративними міркуваннями | Середня |
+| **Skeleton of Thought** | Структурований довгий текст (спершу план) | Середня |
+| **Step-Back** | Міркування від принципів (спершу абстрактне, потім конкретне) | Середня |
+| **Least-to-Most** | Складені багатоетапні задачі (від найпростішого) | Середня |
+| **Plan-and-Solve (PS+)** | Числові задачі та розрахунки без прикладів (zero-shot) | Низька |
+| **Chain of Thought** | Міркування, розв'язання задач | Середня |
+| **Self-Consistency** | Надійна відповідь: кілька незалежних розв'язків і голосування більшістю | Середня |
+| **Chain of Density** | Резюме фіксованої довжини з максимальною щільністю інформації | Середня |
+| **Iterative Compression** | Скорочення тексту до цільової довжини | Низька |
+| **Self-Refine** | Ітеративне покращення якості результату (будь-яке завдання) | Середня |
+| **CAI Critique-Revise** | Критика й доопрацювання за явним принципом або стандартом | Середня |
+| **Devil's Advocate** | Найсильніший контраргумент проти позиції | Низька |
+| **Pre-Mortem** | Припустити провал і знайти конкретні причини | Низька |
+| **RCoT** | Перевірка міркувань через відновлення запитання | Середня |
+| **Chain-of-Verification** | Фактчекінг чернетки: кожне твердження перевіряється окремо | Середня |
+| **RPEF** | Відновлення промпту за готовим результатом | Низька |
+| **Reverse Role Prompting** | ШІ спершу розпитує вас, потім виконує | Низька |
+
+**Додаткова техніка** (накладається на будь-який фреймворк і не входить до 31): **few-shot / приклади в контексті** — додавання до промпту добре підібраних і впорядкованих прикладів «вхід → результат».
+
+### Система оцінювання якості
+
+Кожен промпт оцінюється за шкалою 1–10 за п'ятьма вимірами:
+- **Ясність** — чи зрозуміла й однозначна мета?
+- **Конкретність** — чи достатньо деталізовані вимоги?
+- **Контекст** — чи є потрібна передісторія?
+- **Повнота** — чи присутні всі необхідні елементи (що, навіщо, як, формат)?
+- **Структура** — чи добре організований промпт?
+
+Загальна оцінка — середнє арифметичне з точністю до десятої.
+
+### Поступове розкриття
+
+- Ставить 3–5 цілеспрямованих запитань за раз, не перевантажуючи
+- Підлаштовує запитання під обраний фреймворк
+- Будує розуміння поступово
+- Перед роботою підтверджує припущення
+
+### Безперервні ітерації
+
+- Пояснює, що змінено і чому
+- Доопрацьовує промпт за вашими відгуками
+- Може змінити фреймворк, якщо перший вибір не підійшов
+- Продовжує, доки результат вас не влаштує
+
+### Без вигаданих фактів
+
+Скіл не вигадує фактів про вашу організацію, дані чи клієнтів. Де бракує інформації, яку знаєте лише ви, він залишає помітний заповнювач `[you fill this in: …]` і перелічує всі такі місця в аналізі.
+
+---
+
+## Приклад перетворення
+
+### До
+```
+"Напиши про машинне навчання"
+```
+
+**Оцінки:**
+- Ясність: 2/10 (розмита мета)
+- Конкретність: 1/10 (жодних деталей)
+- Контекст: 1/10 (немає передісторії)
+- Повнота: 2/10 (бракує більшості елементів)
+- Структура: 3/10 (одне речення)
+- **Загалом: 1.8/10**
+
+---
+
+### Після (фреймворк CO-STAR)
+
+Скіл видає промпт суцільним текстом, без службових заголовків фреймворку (`CONTEXT:`, `OBJECTIVE:` тощо), щоб його можна було одразу скопіювати й вставити:
+
+```
+Ти готуєш статтю для корпоративного блогу, розрахованого на топменеджерів, які вивчають, як ШІ та машинне навчання можуть допомогти їхнім компаніям. Читачі добре розуміють бізнес-стратегію, але мають обмежені технічні знання про ML. Стаття входить до серії про нові технології.
+
+Напиши захопливу статтю, яка допоможе керівникам зрозуміти практичне застосування машинного навчання в їхніх компаніях. Зосередься на відчутній бізнес-цінності та реальному впровадженні, не перевантажуючи технічними деталями.
+
+Пиши у професійному блоговому стилі, поєднуючи розповідь зі списками. Додай 2–3 реальні кейси. Став підзаголовки кожні 150–200 слів. Уникай жаргону, а де без нього не обійтися, пояснюй простими словами.
+
+Тон має бути професійним, але доступним: впевненим і авторитетним без поблажливості, практичним і орієнтованим на бізнес, а не на теорію.
+
+Читачі — керівники вищої ланки середніх і великих компаній, які ухвалюють стратегічні рішення щодо інвестицій у технології, розуміють бізнес-метрики та ROI і цінують практичні приклади більше за теорію.
+
+Обсяг — 800 слів: заголовок до 10 слів, вступ на 2–3 речення, 3–4 основні розділи з описовими підзаголовками, абзаци чергуються зі списками, у кінці — чіткий заклик до дії.
+```
+
+**Оцінки результату:**
+- Ясність: 9/10
+- Конкретність: 9/10
+- Контекст: 10/10
+- Повнота: 9/10
+- Структура: 9/10
+- **Загалом: 9.2/10**
+
+---
+
+## Підтримувані фреймворки
 
 ### CO-STAR (Context, Objective, Style, Tone, Audience, Response)
 
-**Best for:** Content creation, writing tasks, communications
+**Найкраще для:** створення контенту, письмових завдань, комунікацій
 
-**Components:**
-- **Context** - Background information and situation
-- **Objective** - Clear goal and purpose
-- **Style** - Writing style and formatting approach
-- **Tone** - Voice and emotional quality
-- **Audience** - Target reader characteristics
-- **Response** - Expected format and structure
+**Компоненти:**
+- **Context** — передісторія та ситуація
+- **Objective** — чітка мета
+- **Style** — стиль письма та форматування
+- **Tone** — тон і емоційне забарвлення
+- **Audience** — характеристики цільової аудиторії
+- **Response** — очікуваний формат і структура
 
-**Example Use Cases:** Blog posts, emails, presentations, marketing copy, documentation
+**Приклади застосування:** статті для блогу, листи, презентації, маркетингові тексти, документація
 
 ---
 
 ### RISEN (Role, Instructions, Steps, End goal, Narrowing)
 
-**Best for:** Multi-step processes, systematic procedures
+**Найкраще для:** багатокрокових процесів, систематичних процедур
 
-**Components:**
-- **Role** - Expertise and perspective needed
-- **Instructions** - High-level guidance
-- **Steps** - Detailed methodology
-- **End goal** - Success criteria
-- **Narrowing** - Constraints and boundaries
+**Компоненти:**
+- **Role** — потрібна експертиза та погляд
+- **Instructions** — загальні вказівки
+- **Steps** — детальна методологія
+- **End goal** — критерії успіху
+- **Narrowing** — обмеження та межі
 
-**Example Use Cases:** Code reviews, workflows, systematic analysis, project planning
+**Приклади застосування:** код-рев'ю, робочі процеси, системний аналіз, планування проєктів
 
 ---
 
-### RISE (Dual Variants)
+### RISE (два варіанти)
 
 #### RISE-IE (Input-Expectation)
-**Best for:** Data analysis, transformations, processing tasks
+**Найкраще для:** аналізу даних, перетворень, обробки
 
-**Components:**
-- **Role** - Expertise needed
-- **Input** - Data format and characteristics
-- **Steps** - Processing methodology
-- **Expectation** - Output requirements
+**Компоненти:**
+- **Role** — потрібна експертиза
+- **Input** — формат і особливості даних
+- **Steps** — методологія обробки
+- **Expectation** — вимоги до результату
 
-**Example Use Cases:** CSV analysis, data processing, file transformations, report generation
+**Приклади застосування:** аналіз CSV, обробка даних, перетворення файлів, формування звітів
 
 #### RISE-IX (Instructions-Examples)
-**Best for:** Content creation with reference examples
+**Найкраще для:** створення контенту за зразками
 
-**Components:**
-- **Role** - Expertise needed
-- **Instructions** - Task guidance
-- **Steps** - Workflow process
-- **Examples** - Reference samples
+**Компоненти:**
+- **Role** — потрібна експертиза
+- **Instructions** — вказівки до завдання
+- **Steps** — порядок роботи
+- **Examples** — зразки
 
-**Example Use Cases:** Creative writing, template-based content, style matching
+**Приклади застосування:** творчі тексти, контент за шаблоном, відтворення стилю
 
 ---
 
-### TIDD-EC (Task, Instructions, Do, Don't, Examples, Context)
+### TIDD-EC (Task type, Instructions, Do, Don't, Examples, Context)
 
-**Best for:** High-precision tasks requiring explicit boundaries
+**Найкраще для:** високоточних завдань із чіткими межами
 
-**Components:**
-- **Task type** - Nature of the work
-- **Instructions** - What to accomplish
-- **Do** - Explicit positive guidance
-- **Don't** - Explicit negative guidance (what to avoid)
-- **Examples** - Reference samples
-- **Context** - Background information
+**Компоненти:**
+- **Task type** — характер роботи
+- **Instructions** — що потрібно зробити
+- **Do** — явні вказівки «робити»
+- **Don't** — явні заборони
+- **Examples** — зразки
+- **Context** — передісторія
 
-**Example Use Cases:** Code generation with standards, compliance tasks, quality-critical work
+**Приклади застосування:** генерація коду за стандартами, комплаєнс-завдання, роботи з високими вимогами до якості
 
 ---
 
 ### CTF (Context, Task, Format)
 
-**Best for:** Simple tasks where situational background matters more than expertise framing
+**Найкраще для:** простих завдань, де ситуація важливіша за експертну роль
 
-**Components:**
-- **Context** - Situation and background
-- **Task** - What needs to be done
-- **Format** - Output structure
+**Компоненти:**
+- **Context** — ситуація та передісторія
+- **Task** — що потрібно зробити
+- **Format** — структура результату
 
-**Example Use Cases:** Handoff documents, mid-project updates, situation-driven requests
+**Приклади застосування:** документи для передачі справ, проміжні звіти, запити, зумовлені ситуацією
 
 ---
 
 ### RTF (Role, Task, Format)
 
-**Best for:** Simple, well-defined tasks where expertise framing drives output quality
+**Найкраще для:** простих, чітко окреслених завдань, де якість визначає експертна роль
 
-**Components:**
-- **Role** - Expertise required
-- **Task** - What needs to be done
-- **Format** - Output structure
+**Компоненти:**
+- **Role** — потрібна експертиза
+- **Task** — що потрібно зробити
+- **Format** — структура результату
 
-**Example Use Cases:** Quick conversions, simple formatting, straightforward requests
+**Приклади застосування:** швидкі конвертації, просте форматування, нескладні запити
 
 ---
 
 ### APE (Action, Purpose, Expectation)
 
-**Best for:** Ultra-minimal prompts — the simplest structured framework
+**Найкраще для:** ультракоротких промптів — найпростіший структурований фреймворк
 
-**Components:**
-- **Action** - What to do (one clear verb-driven instruction)
-- **Purpose** - Why it's needed (one sentence)
-- **Expectation** - What a good result looks like
+**Компоненти:**
+- **Action** — що зробити (одна чітка дія)
+- **Purpose** — навіщо це потрібно (одне речення)
+- **Expectation** — яким має бути добрий результат
 
-**Example Use Cases:** Quick summaries, single-function code, one-off requests, rapid iteration
+**Приклади застосування:** короткі резюме, одна функція коду, разові запити, швидкі ітерації
 
 ---
 
 ### BAB (Before, After, Bridge)
 
-**Best for:** Transforming, rewriting, or refactoring existing content
+**Найкраще для:** перетворення, переписування чи рефакторингу наявного контенту
 
-**Components:**
-- **Before** - Current state and what's wrong
-- **After** - Desired end state
-- **Bridge** - Transformation rules and constraints
+**Компоненти:**
+- **Before** — поточний стан і що з ним не так
+- **After** — бажаний кінцевий стан
+- **Bridge** — правила й обмеження перетворення
 
-**Example Use Cases:** Code refactoring, copy rewrites, tone changes, document restructuring, version migrations
+**Приклади застосування:** рефакторинг коду, переписування текстів, зміна тону, реструктуризація документів, міграції між версіями
 
 ---
 
 ### RACE (Role, Action, Context, Expectation)
 
-**Best for:** Medium-complexity tasks needing expertise + background + explicit success criteria
+**Найкраще для:** завдань середньої складності, де потрібні експертиза + контекст + явні критерії успіху
 
-**Components:**
-- **Role** - Expertise or persona
-- **Action** - What needs to be done
-- **Context** - Situational background and constraints
-- **Expectation** - What a good result looks like
+**Компоненти:**
+- **Role** — експертиза або персона
+- **Action** — що потрібно зробити
+- **Context** — ситуація та обмеження
+- **Expectation** — яким має бути добрий результат
 
-**Example Use Cases:** Technical reviews, expert analysis, contextual recommendations, documentation with standards
+**Приклади застосування:** технічні рев'ю, експертний аналіз, рекомендації з урахуванням контексту, документація за стандартами
 
 ---
 
 ### CRISPE (Capacity+Role, Insight, Instructions, Personality, Experiment)
 
-**Best for:** Comprehensive prompts where you want multiple output variants to compare
+**Найкраще для:** комплексних промптів, коли потрібно порівняти кілька варіантів результату
 
-**Components:**
-- **Capacity & Role** - Expertise level and professional persona
-- **Insight** - Background context and situational knowledge
-- **Instructions** - The specific task
-- **Personality** - Tone, voice, communication style
-- **Experiment** - Request N variants to compare (the defining differentiator)
+**Компоненти:**
+- **Capacity & Role** — рівень експертизи та професійна роль
+- **Insight** — передісторія та знання про ситуацію
+- **Instructions** — конкретне завдання
+- **Personality** — тон, голос, стиль спілкування
+- **Experiment** — запит на N варіантів для порівняння (ключова відмінність)
 
-**Example Use Cases:** Marketing campaigns (A/B variants), content with tone options, strategic analysis needing multiple angles
+**Приклади застосування:** маркетингові кампанії (A/B-варіанти), контент з різними тонами, стратегічний аналіз з кількох ракурсів
 
 ---
 
 ### BROKE (Background, Role, Objective, Key Results, Evolve)
 
-**Best for:** Business deliverables with measurable outcomes and built-in self-improvement
+**Найкраще для:** бізнес-результатів із вимірюваними показниками та вбудованою самоперевіркою
 
-**Components:**
-- **Background** - Situation and context
-- **Role** - Professional persona
-- **Objective** - The task
-- **Key Results** - Measurable business outcomes (OKR-style)
-- **Evolve** - AI self-critiques and suggests 3 improvements
+**Компоненти:**
+- **Background** — ситуація та контекст
+- **Role** — професійна роль
+- **Objective** — завдання
+- **Key Results** — вимірювані бізнес-результати (у стилі OKR)
+- **Evolve** — ШІ критикує власну відповідь і пропонує 3 покращення
 
-**Example Use Cases:** Sales process improvements, content strategy with KPIs, product decisions tied to metrics
+**Приклади застосування:** покращення процесу продажів, контент-стратегія з KPI, продуктові рішення, прив'язані до метрик
 
 ---
 
 ### CARE (Context, Ask, Rules, Examples)
 
-**Best for:** Tasks with explicit constraints, compliance requirements, or quality standards
+**Найкраще для:** завдань із явними обмеженнями, вимогами комплаєнсу чи стандартами якості
 
-**Components:**
-- **Context** - Situation and background
-- **Ask** - The specific request
-- **Rules** - Explicit constraints, dos/don'ts, standards
-- **Examples** - Reference samples showing the quality bar
+**Компоненти:**
+- **Context** — ситуація та передісторія
+- **Ask** — конкретний запит
+- **Rules** — явні обмеження, «робити / не робити», стандарти
+- **Examples** — зразки, що задають планку якості
 
-**Example Use Cases:** Healthcare/legal content, UI error messages, interview questions with bias constraints, brand-compliant copy
+**Приклади застосування:** медичний і юридичний контент, повідомлення про помилки в інтерфейсі, запитання для співбесід без упереджень, тексти відповідно до бренду
 
 ---
 
 ### Skeleton of Thought (SoT)
 
-**Best for:** Structured long-form content — generate outline first, then expand
+**Найкраще для:** структурованого довгого тексту — спершу план, потім розгортання
 
-**Approach:**
-- Phase 1: Generate a concise skeleton/outline (key points only)
-- Phase 2: Expand each skeleton point independently (parallelizable)
-- SoT-R variant: Route non-suitable questions to standard generation
+**Підхід:**
+- Фаза 1: стислий скелет / план (лише ключові пункти)
+- Фаза 2: кожен пункт розгортається незалежно (можна паралельно)
+- Варіант SoT-R: запитання, що не підходять для цього підходу, обробляються звичайним способом
 
-**Example Use Cases:** Technical documentation, structured reports, tutorials, any multi-section content
+**Приклади застосування:** технічна документація, структуровані звіти, навчальні матеріали, будь-який багаторозділовий контент
 
 ---
 
 ### Step-Back Prompting
 
-**Best for:** Principle-grounded reasoning — abstract to the underlying concept first
+**Найкраще для:** міркувань на основі принципів — спершу перейти до загального поняття
 
-**Approach:**
-- Generate a higher-level "step-back" question about underlying principles
-- Answer the abstract question to retrieve principles
-- Use those principles as context to answer the original specific question
+**Підхід:**
+- Сформулювати узагальнене «крок назад»-запитання про базові принципи
+- Відповісти на нього, щоб отримати ці принципи
+- Використати принципи як контекст для відповіді на початкове конкретне запитання
 
-**Example Use Cases:** STEM problems, architecture decisions, debugging, any task where first-principles reasoning matters
+**Приклади застосування:** задачі з природничих наук і математики, архітектурні рішення, налагодження, будь-які завдання, де важливі перші принципи
 
 ---
 
 ### Least-to-Most (LtM)
 
-**Best for:** Compositional multi-hop problems with ordered dependencies
+**Найкраще для:** складених багатоетапних задач з упорядкованими залежностями
 
-**Approach:**
-- Decompose the complex problem into ordered subproblems (simplest first)
-- Solve each subproblem sequentially, feeding each answer into the next
-- Use accumulated answers to solve the original problem
+**Підхід:**
+- Розкласти складну задачу на впорядковані підзадачі (від найпростішої)
+- Розв'язувати їх послідовно, передаючи кожну відповідь у наступну
+- Використати накопичені відповіді для розв'язання початкової задачі
 
-**Example Use Cases:** Multi-domain questions (legal + technical), complex calculations, architecture problems with prerequisites
+**Приклади застосування:** міждисциплінарні запитання (право + технології), складні розрахунки, архітектурні задачі з передумовами
 
 ---
 
 ### Plan-and-Solve (PS+)
 
-**Best for:** Zero-shot numerical and calculation reasoning
+**Найкраще для:** числових задач і розрахунків без прикладів (zero-shot)
 
-**Approach:**
-- "Let's first understand the problem, extract relevant variables and their corresponding numerals, and devise a complete plan. Then, let's carry out the plan, calculate intermediate values, pay attention to computation, and solve the problem step by step."
+**Підхід:**
+- Спершу зрозуміти задачу, виписати релевантні змінні та їхні значення і скласти повний план; потім виконати план, обчислити проміжні значення, уважно стежити за обчисленнями й розв'язувати крок за кроком
 
-**Example Use Cases:** Financial calculations (MRR, CAC, payback), math word problems, resource estimation, any zero-shot reasoning task
-
----
-
-### Self-Refine
-
-**Best for:** Iterative quality improvement of any output
-
-**Approach:** Generate → produce specific actionable feedback → refine → repeat until stopping criterion
-**Research:** Madaan et al. NeurIPS 2023 — +5-40% improvement across 7 task types
-
-**Example Use Cases:** Code review and rewriting, writing improvement, plan refinement, pre-submission QA
+**Приклади застосування:** фінансові розрахунки (MRR, CAC, окупність), текстові математичні задачі, оцінювання ресурсів, будь-які міркування без прикладів
 
 ---
 
-### CAI Critique-Revise
+### Self-Consistency
 
-**Best for:** Aligning output to an explicit stated principle or standard
+**Найкраще для:** відповідей, які мають бути надійними
 
-**Approach:** Initial output → critique against a specific principle → revision addressing every critique point
-**Research:** Anthropic Constitutional AI (arXiv 2212.08073, 2022) — principle-driven alignment
+**Підхід:** той самий промпт запускається кілька разів, кожен розв'язок закінчується рядком `FINAL ANSWER:`, і обирається відповідь, яка трапляється найчастіше. Голосування відбувається між окремими запусками, а не всередині одного.
+**Дослідження:** Wang et al., ICLR 2023 (arXiv 2203.11171) — відносний приріст +17.9% на GSM8K
 
-**Example Use Cases:** Plain language compliance, brand voice enforcement, epistemic quality (claims vs. assertions), legal/regulatory language standards
-
----
-
-### Devil's Advocate
-
-**Best for:** Generating the strongest possible opposing argument against a position
-
-**Approach:** Explicitly instructs the AI to attack a position as forcefully as possible — not balanced, not a straw man, but maximum-strength opposition
-**Research:** ACM IUI 2024 peer-reviewed study
-
-**Example Use Cases:** Decision stress-testing, architecture reviews, countering groupthink, stakeholder preparation, debiasing
-
----
-
-### Pre-Mortem
-
-**Best for:** Identifying specific failure causes before they happen
-
-**Approach:** Assume the project has already failed → describe the failure → work backwards to specific causes with warning signs
-**Research:** Mitchell, Russo & Pennington (1989), popularized by Gary Klein (HBR 2007) — prospective hindsight improves identification of reasons for future outcomes by ~30%; LLM application is practitioner-level, with no dedicated AI paper
-
-**Example Use Cases:** Project kickoffs, product launches, technical migrations, high-stakes strategic decisions
-
----
-
-### RCoT (Reverse Chain-of-Thought)
-
-**Best for:** Verifying that reasoning addressed all conditions in a multi-constraint question
-
-**Approach:** Generate answer → reconstruct the question from the answer → cross-check conditions → correct overlooked items
-**Research:** Academic backward reasoning literature (ACL 2025, NAACL 2025)
-
-**Example Use Cases:** Multi-condition logic problems, complex requirements analysis, high-stakes reasoning verification
-
----
-
-### RPEF (Reverse Prompt Engineering)
-
-**Best for:** Recovering a reusable prompt template from an existing output
-
-**Approach:** Provide an output (and optionally the input) → AI analyzes it for tone, structure, constraints, persona → generates a reusable template with [PLACEHOLDER] variables
-**Research:** Li & Klabjan, EMNLP 2025 (arXiv 2411.06729)
-
-**Example Use Cases:** Recovering lost prompts, codifying successful one-time outputs, building style templates, understanding system prompt behavior
-
----
-
-### Reverse Role Prompting (AI-Led Interview)
-
-**Best for:** Complex tasks where you know the goal but struggle to specify all requirements
-
-**Approach:** Provide a minimal intent statement → AI asks targeted clarifying questions → executes once context is complete
-**Research:** FATA framework (arXiv 2508.08308, 2025) — ~40% improvement over standard prompting
-
-**Example Use Cases:** Complex strategy tasks, non-expert users, requirements gathering, generating complete prompts from an interview
-
----
-
-### Tree of Thought
-
-**Best for:** Decisions where multiple approaches need systematic comparison
-
-**Approach:**
-- Defines the problem and constraints
-- Explores 2-5 distinct solution branches in parallel
-- Evaluates each branch against defined criteria
-- Synthesizes into a reasoned recommendation
-
-**Example Use Cases:** Architecture decisions, debugging with multiple hypotheses, technology selection, strategic trade-offs
-
----
-
-### ReAct (Reasoning + Acting)
-
-**Best for:** Agentic tasks that interleave reasoning with tool use
-
-**Approach:**
-- Defines goal, available tools, and constraints
-- Alternates Thought → Action → Observation cycles
-- Each observation informs the next thought
-- Continues until goal is reached
-
-**Example Use Cases:** Agentic workflows, multi-step research, debugging with tools, data investigation
-
----
-
-### Chain of Thought
-
-**Best for:** Complex reasoning and problem-solving
-
-**Approach:**
-- Breaks down reasoning into explicit steps
-- Shows work and intermediate conclusions
-- Verifies logic at each stage
-- Builds to final answer
-
-**Example Use Cases:** Math problems, debugging, decision analysis, logical reasoning
+**Приклади застосування:** розрахунки, логічні задачі, класифікація, де одна помилка дорого коштує
 
 ---
 
 ### Chain of Density
 
-**Best for:** Iterative refinement and compression
+**Найкраще для:** резюме фіксованої довжини з максимальною щільністю інформації
 
-**Approach:**
-- Starts with baseline version
-- Progressively refines through iterations
-- Increases information density
-- Optimizes for specific goals
+**Підхід:**
+- Почати з навмисно розрідженого резюме
+- На кожному кроці знаходити важливі сутності, яких бракує, і вплітати їх у текст
+- Довжина лишається незмінною: місце звільняється стисненням формулювань, а не додаванням слів
+**Дослідження:** Adams et al., NewSum @ EMNLP 2023 (arXiv 2309.04269)
 
-**Example Use Cases:** Summarization, content compression, explanation optimization
+**Приклади застосування:** резюме документів і звітів, анотації, стислі огляди за жорсткого ліміту слів
 
 ---
 
-## Installation
+### Iterative Compression
 
-Choose the method that matches your AI tool:
+**Найкраще для:** скорочення тексту до цільової довжини
+
+**Підхід:** кілька проходів редагування; на кожному прибираються повтори, уточнюються формулювання і зростає щільність, а текст наближається до цільового обсягу. Це практична техніка без окремого наукового обґрунтування. Не плутати з Chain of Density: там довжина фіксована, тут вона зменшується.
+
+**Приклади застосування:** скорочення листів, пояснень, описів, адаптація тексту під ліміт символів
+
+---
+
+### Self-Refine
+
+**Найкраще для:** ітеративного покращення якості будь-якого результату
+
+**Підхід:** згенерувати → дати конкретний дієвий відгук → доопрацювати → повторювати до критерію зупинки
+**Дослідження:** Madaan et al., NeurIPS 2023 — покращення на 5–40% у 7 типах завдань
+
+**Приклади застосування:** рев'ю й переписування коду, покращення текстів, доопрацювання планів, перевірка перед здачею
+
+---
+
+### CAI Critique-Revise
+
+**Найкраще для:** приведення результату у відповідність до явно сформульованого принципу чи стандарту
+
+**Підхід:** початковий результат → критика за конкретним принципом → доопрацювання з урахуванням кожного зауваження
+**Дослідження:** Anthropic Constitutional AI (arXiv 2212.08073, 2022)
+
+**Приклади застосування:** вимоги простої мови, дотримання голосу бренду, розмежування доведеного й стверджуваного, юридичні та регуляторні стандарти мовлення
+
+---
+
+### Devil's Advocate
+
+**Найкраще для:** найсильнішого можливого контраргументу проти позиції
+
+**Підхід:** ШІ прямо доручають атакувати позицію якомога сильніше — не збалансовано і не «солом'яним опудалом», а з максимальною силою
+**Дослідження:** рецензоване дослідження ACM IUI 2024
+
+**Приклади застосування:** стрес-тест рішень, архітектурні рев'ю, протидія груповому мисленню, підготовка до розмови зі стейкхолдерами, зменшення упереджень
+
+---
+
+### Pre-Mortem
+
+**Найкраще для:** виявлення конкретних причин провалу до того, як він станеться
+
+**Підхід:** припустити, що проєкт уже провалився → описати провал → іти назад до конкретних причин і тривожних сигналів
+**Дослідження:** Mitchell, Russo & Pennington (1989), популяризовано Gary Klein (HBR 2007) — «перспективна ретроспектива» покращує виявлення причин майбутніх результатів приблизно на 30%; застосування до LLM — практичне, без окремої наукової статті
+
+**Приклади застосування:** старт проєктів, запуск продуктів, технічні міграції, стратегічні рішення з високими ставками
+
+---
+
+### RCoT (Reverse Chain-of-Thought)
+
+**Найкраще для:** перевірки, чи міркування врахувало всі умови багатоумовного запитання
+
+**Підхід:** згенерувати відповідь → відновити за нею запитання → звірити умови → виправити пропущене
+**Дослідження:** академічна література про зворотні міркування (ACL 2025, NAACL 2025)
+
+**Приклади застосування:** логічні задачі з багатьма умовами, складний аналіз вимог, перевірка відповідальних міркувань
+
+---
+
+### Chain-of-Verification (CoVe)
+
+**Найкраще для:** фактчекінгу чернетки, яка може містити вигадані факти
+
+**Підхід:** чернетка → план перевірочних запитань до кожного фактичного твердження → незалежні відповіді на них без огляду на чернетку → виправлена відповідь
+**Дослідження:** Dhuliawala et al., Findings of ACL 2024 (arXiv 2309.11495)
+
+**Приклади застосування:** довідки з фактами й цифрами, огляди, відповіді на запитання, де помилка неприпустима
+
+---
+
+### RPEF (Reverse Prompt Engineering)
+
+**Найкраще для:** відновлення багаторазового шаблону промпту за готовим результатом
+
+**Підхід:** надати результат (і, за бажання, вхідні дані) → ШІ аналізує тон, структуру, обмеження, роль → створює багаторазовий шаблон зі змінними [PLACEHOLDER]
+**Дослідження:** Li & Klabjan, EMNLP 2025 (arXiv 2411.06729)
+
+**Приклади застосування:** відновлення втрачених промптів, фіксація вдалих разових результатів, створення стильових шаблонів, розуміння поведінки системних промптів
+
+---
+
+### Reverse Role Prompting (інтерв'ю під керівництвом ШІ)
+
+**Найкраще для:** складних завдань, коли мета відома, але важко сформулювати всі вимоги
+
+**Підхід:** коротко описати намір → ШІ ставить цілеспрямовані уточнювальні запитання → виконує завдання, коли контексту достатньо
+**Дослідження:** фреймворк FATA (arXiv 2508.08308, 2025) — покращення приблизно на 40% порівняно зі звичайним промптингом
+
+**Приклади застосування:** складні стратегічні завдання, користувачі без експертизи, збір вимог, створення повного промпту за результатами інтерв'ю
+
+---
+
+### Tree of Thought
+
+**Найкраще для:** рішень, де кілька підходів потрібно порівняти системно
+
+**Підхід:**
+- Визначає задачу та обмеження
+- Паралельно досліджує 2–5 різних гілок розв'язку
+- Оцінює кожну гілку за заданими критеріями
+- Зводить усе в обґрунтовану рекомендацію
+
+**Приклади застосування:** архітектурні рішення, налагодження з кількома гіпотезами, вибір технологій, стратегічні компроміси
+
+---
+
+### ReAct (Reasoning + Acting)
+
+**Найкраще для:** агентних завдань, де міркування чергуються з використанням інструментів
+
+**Підхід:**
+- Визначає мету, доступні інструменти та обмеження
+- Чергує цикли «думка → дія → спостереження»
+- Кожне спостереження впливає на наступну думку
+- Продовжує, доки мету не досягнуто
+
+**Приклади застосування:** агентні процеси, багатокрокові дослідження, налагодження з інструментами, дослідження даних
+
+---
+
+### Chain of Thought
+
+**Найкраще для:** складних міркувань і розв'язання задач
+
+**Підхід:**
+- Розбиває міркування на явні кроки
+- Показує проміжні висновки
+- Перевіряє логіку на кожному етапі
+- Приходить до остаточної відповіді
+
+**Приклади застосування:** математичні задачі, налагодження, аналіз рішень, логічні міркування
+
+---
+
+## Встановлення
+
+Оберіть спосіб відповідно до вашого інструмента. Для всіх способів, крім плагіна, спершу клонуйте репозиторій:
+
+```bash
+git clone https://github.com/ValentynS96/prompt-architect.git
+```
 
 ### Claude Code
 
-```
-/install-skill https://github.com/ckelsoe/prompt-architect/tree/main/skills/prompt-architect
+**Інсталятор** (див. [Швидкий старт](#швидкий-старт)):
+```bash
+node prompt-architect/scripts/install.js --claude
 ```
 
-**Plugin system (enables updates):**
+**Система плагінів** (дає змогу оновлюватися):
 ```
-/plugin marketplace add ckelsoe/prompt-architect
+/plugin marketplace add ValentynS96/prompt-architect
 /plugin install prompt-architect@prompt-architect-marketplace
 ```
 
 ### Codex CLI
 
 ```
-$skill-installer install https://github.com/ckelsoe/prompt-architect/tree/main/skills/prompt-architect
+$skill-installer install https://github.com/ValentynS96/prompt-architect/tree/main/skills/prompt-architect
 ```
 
-### Other Agents (Gemini, Cursor, Copilot, Cline, Zoo Code, etc.)
+### Інші агенти (Gemini, Cursor, Copilot, Cline, Zoo Code тощо)
 
-Copy `skills/prompt-architect/` from this repo to `~/.agents/skills/prompt-architect/`
-
-### npm (alternative)
+Скопіюйте `skills/prompt-architect/` з цього репозиторію в `~/.agents/skills/prompt-architect/` або скористайтеся інсталятором:
 
 ```bash
-npx @ckelsoe/prompt-architect
+node prompt-architect/scripts/install.js --agents
 ```
 
-Installs to both `.claude/skills/` and `.agents/skills/` in one step.
+Прапорці інсталятора: `--claude`, `--gemini`, `--agents`, `--windsurf`, `--all` (усі знайдені агенти), `--project` (у поточний проєкт), `--force` (лише якщо шлях встановлення — символічне посилання). Повний список — `node scripts/install.js --help`.
 
 ### ChatGPT
 
-ChatGPT natively supports [Agent Skills](https://agentskills.io). Available on Business, Enterprise, Edu, Teachers, and Healthcare plans.
+ChatGPT підтримує [Agent Skills](https://agentskills.io) на тарифах Business, Enterprise, Edu, Teachers і Healthcare.
 
-1. Download [`prompt-architect.zip`](https://github.com/ckelsoe/prompt-architect/releases/latest/download/prompt-architect.zip) (direct download, always latest version)
-2. In ChatGPT, click your profile icon → **Skills**
-3. Click **New skill** → **Upload from your computer**
-4. Upload the `.zip` file — do not unzip it first
+1. Зберіть архів скіла:
+   ```bash
+   cd prompt-architect
+   node scripts/build-skill.js
+   ```
+   У корені репозиторію з'явиться `prompt-architect.zip`.
+2. У ChatGPT натисніть на іконку профілю → **Skills**
+3. **New skill** → **Upload from your computer**
+4. Завантажте файл `.zip`, не розпаковуючи його
 
-ChatGPT scans uploaded skills before making them available; this one is plain
-Markdown with no scripts, so the scan is typically immediate.
+ChatGPT перевіряє завантажені скіли перед тим, як зробити їх доступними; цей скіл містить лише Markdown без скриптів, тож перевірка зазвичай миттєва.
 
-> Use the `.zip`, not the `.skill` file also attached to the release. They are
-> the same archive, but ChatGPT's uploader expects a `.zip` containing a single
-> top-level folder.
+> Використовуйте саме `.zip`, а не `.skill`, який збирається поруч. Це той самий архів, але завантажувач ChatGPT очікує `.zip` з однією папкою верхнього рівня.
 
 ### Windsurf
 
-Windsurf does not yet support Agent Skills natively:
+Windsurf використовує файл правил замість Agent Skills:
 ```bash
-cat adapters/for-windsurf.md >> .windsurfrules
+cat prompt-architect/adapters/for-windsurf.md >> .windsurfrules
 ```
 
-### Any LLM API or Chat Interface
+### Будь-який API або чат-інтерфейс LLM
 
-Paste the contents of [`adapters/system-prompt.md`](https://raw.githubusercontent.com/ckelsoe/prompt-architect/main/adapters/system-prompt.md) into your system prompt field. Works with OpenAI API, Anthropic API, Google Gemini API, Custom GPTs, or any tool with a system prompt.
+Вставте вміст [`adapters/system-prompt.md`](adapters/system-prompt.md) у поле системного промпту. Підходить для OpenAI API, Anthropic API, Google Gemini API, Custom GPTs та будь-якого інструмента з системним промптом.
 
-See [`adapters/README.md`](adapters/README.md) for detailed instructions for each platform.
+Детальні інструкції для кожної платформи — в [`adapters/README.md`](adapters/README.md).
 
 ---
 
-## Verifying Your Installation
+## Перевірка встановлення
 
-After installing, test with:
+Відкрийте нову сесію й напишіть:
 
 ```
-"Help me improve this prompt: write a technical blog post"
+Покращ цей промпт: напиши технічну статтю для блогу
 ```
 
-The skill will automatically:
-1. Analyze your prompt and score it
-2. Recommend the best framework (likely CO-STAR)
-3. Ask clarifying questions
-4. Generate an improved, structured prompt
-5. Explain the changes made
+Скіл автоматично:
+1. Проаналізує промпт і виставить оцінки
+2. Порекомендує найкращий фреймворк (імовірно, CO-STAR)
+3. Поставить уточнювальні запитання
+4. Створить покращений структурований промпт
+5. Пояснить, що змінено
+
+Якщо скіл не спрацював сам, викличте його явно командою `/prompt-architect` (у Claude Code).
 
 ---
 
-## Updating
+## Оновлення
 
 ```bash
-# npm
-npm update -g @ckelsoe/prompt-architect
+cd prompt-architect
+git pull
+node scripts/install.js --claude
+```
 
-# Check version
-npm list -g @ckelsoe/prompt-architect
+Інсталятор завжди замінює наявну папку скіла новою версією.
 
-# Claude Code plugin
+Для плагіна Claude Code:
+```
 /plugin update prompt-architect@prompt-architect-marketplace
 ```
 
-> **Migrating from v2.x?** The package was renamed from `@ckelsoe/claude-skill-prompt-architect`. See [MIGRATION.md](MIGRATION.md) for details.
+---
+
+## Використання
+
+### Базове використання
+
+Просто попросіть агента покращити будь-який промпт:
+
+```
+Покращ цей промпт: [ваш промпт]
+```
+
+### Приклад діалогу
+
+```
+Користувач: "Покращ цей промпт: створи функцію для обробки даних користувачів"
+
+Скіл: Проаналізую цей промпт і допоможу його покращити.
+
+**Аналіз**:
+- Ясність: 4/10 (базова мета вказана)
+- Конкретність: 2/10 (які дані? яка обробка?)
+- Контекст: 1/10 (немає передісторії)
+- Повнота: 2/10 (бракує багатьох деталей)
+- Структура: 3/10 (одне речення)
+- **Загалом: 2.4/10**
+
+**Рекомендація**: фреймворк RISEN (багатокроковий процес із методологією)
+
+**Запитання**:
+1. Які саме дані користувачів? (імена, email, профілі тощо)
+2. Яка обробка потрібна? (валідація, перетворення, збереження?)
+3. Який технологічний стек? (Python, JavaScript, яка БД?)
+4. Є обмеження? (продуктивність, безпека?)
+5. Як обробляти помилки?
+
+Користувач: "Це функція на Python, що обробляє CSV з реєстраціями користувачів. Треба
+перевіряти email, нормалізувати імена й зберігати в PostgreSQL. Некоректні дані — обробляти коректно, без падіння."
+
+Скіл: Чудово! Застосовую фреймворк RISEN...
+
+[Покращений промпт із чіткою роллю, інструкціями, кроками, кінцевою метою та обмеженнями]
+```
+
+### Розширене використання
+
+**Обрати конкретний фреймворк:**
+```
+Використай фреймворк CO-STAR, щоб покращити: напиши маркетинговий текст
+```
+
+**Доопрацювати наявний промпт:**
+```
+Перевір цей промпт і запропонуй покращення: [наявний структурований промпт]
+```
+
+**Змінити фреймворк:**
+```
+Спробуй замість нього TIDD-EC, щоб вказівки були явнішими
+```
 
 ---
 
-## Usage
+## Посібник з вибору фреймворку
 
-### Basic Usage
+### Дерево рішень
 
-Simply ask Claude Code to improve any prompt:
-
-```
-"Help me improve this prompt: [your prompt here]"
-```
-
-### Example Interaction
+Скіл спершу визначає намір, а потім обирає фреймворк усередині категорії:
 
 ```
-User: "Help me improve this prompt: create a function to process user data"
+Потрібно відновити промпт за готовим результатом?
+└─ ТАК → RPEF
 
-Skill: I'll analyze this prompt and help improve it.
+Вимоги нечіткі, спершу треба їх з'ясувати?
+└─ ТАК → Reverse Role Prompting (ШІ спершу вас розпитує)
 
-**Analysis**:
-- Clarity: 4/10 (basic goal stated)
-- Specificity: 2/10 (what kind of data? what processing?)
-- Context: 1/10 (no background)
-- Completeness: 2/10 (missing many details)
-- Structure: 3/10 (single sentence)
-- **Overall: 2.4/10**
+Завдання з інструментами, де кожен результат впливає на наступний крок?
+└─ ТАК → ReAct
 
-**Recommendation**: RISEN framework (multi-step process requiring methodology)
+Перетворюєте наявний контент?
+├─ Переписати, рефакторинг, конвертувати → BAB
+├─ Покращувати якість ітеративно → Self-Refine
+├─ Резюме фіксованої довжини, максимум інформації → Chain of Density
+├─ Скоротити текст до цільової довжини → Iterative Compression
+└─ Спершу план, потім розгорнути розділи → Skeleton of Thought
 
-**Questions**:
-1. What type of user data? (names, emails, profiles, etc.)
-2. What processing is needed? (validation, transformation, storage?)
-3. What's the tech stack? (Python, JavaScript, database type?)
-4. Any constraints? (performance, security requirements?)
-5. Expected error handling approach?
+Розв'язуєте задачу на міркування чи розрахунок?
+├─ Числова задача, без прикладів → Plan-and-Solve (PS+)
+├─ Багатоетапна, з упорядкованими залежностями → Least-to-Most
+├─ Потрібні перші принципи перед відповіддю → Step-Back
+├─ Кілька різних підходів для порівняння → Tree of Thought
+├─ Перевірити, що не пропущено умов → RCoT
+├─ Лінійні покрокові міркування → Chain of Thought
+└─ Відповідь має бути надійною (кілька запусків, голосування) → Self-Consistency
 
-User: "It's a Python function processing CSV user registrations. Need to validate
-emails, normalize names, and save to PostgreSQL. Should handle invalid data gracefully."
+Критикуєте, стрес-тестуєте чи перевіряєте результат?
+├─ Загальне покращення якості → Self-Refine
+├─ Відповідність явному принципу чи стандарту → CAI Critique-Revise
+├─ Найсильніший контраргумент → Devil's Advocate
+├─ Можливі причини провалу → Pre-Mortem
+├─ Перевірити, що не пропущено умов → RCoT
+└─ Перевірити кожен факт у чернетці → Chain-of-Verification
 
-Skill: Perfect! Let me apply the RISEN framework...
-
-[Improved prompt generated with clear role, instructions, steps, end goal, and constraints]
+Створюєте новий контент? Обирайте за головним чинником:
+├─ Ультракоротко, разово → APE
+├─ Найважливіша експертна роль → RTF
+├─ Найважливіша ситуація → CTF
+├─ Роль + контекст + явний результат → RACE
+├─ Кілька варіантів для порівняння → CRISPE
+├─ Бізнес-результат з KPI → BROKE
+├─ Явні правила / комплаєнс → CARE (правила + приклади) або TIDD-EC (окремі списки «робити / не робити»)
+├─ Критичні аудиторія, тон і стиль → CO-STAR
+├─ Багатокрокова процедура чи методологія → RISEN
+├─ Перетворення даних (вхід → вихід) → RISE-IE
+└─ Контент за зразками → RISE-IX
 ```
 
-### Advanced Usage
+### Швидка довідка
 
-**Request Specific Framework:**
-```
-"Use the CO-STAR framework to improve: write marketing copy"
-```
-
-**Iterate on Existing Prompts:**
-```
-"Review this prompt and suggest improvements: [existing structured prompt]"
-```
-
-**Switch Frameworks:**
-```
-"Try using TIDD-EC instead for more explicit guidance"
-```
+| Ваше завдання | Рекомендований фреймворк | Чому |
+|---------------|--------------------------|------|
+| Написати статтю для блогу | CO-STAR | Критичні аудиторія й тон |
+| Процес код-рев'ю | RISEN | Багато кроків з обмеженнями |
+| Проаналізувати CSV | RISE-IE | Чітке перетворення вхід → вихід |
+| Створити за зразками | RISE-IX | Потрібні приклади |
+| Згенерувати безпечний код | TIDD-EC | Потрібні явні «робити / не робити» |
+| Знайти логічну помилку | Chain of Thought | Потрібні кроки міркувань |
+| Резюме звіту на 150 слів | Chain of Density | Фіксована довжина, максимум фактів |
+| Скоротити пояснення | Iterative Compression | Поступове скорочення до цільового обсягу |
+| Проста конвертація | RTF | Просте завдання, важлива експертиза |
+| Проміжний звіт по проєкту | CTF | Головне — контекст |
+| Підсумувати нараду | APE | Ультракоротко, разово |
+| Рефакторинг коду | BAB | Чітке «до» і «після» |
+| Переписати текст для нової аудиторії | BAB | Поточний текст → бажаний стан |
+| Архітектурне рішення | Tree of Thought | Кілька підходів для порівняння |
+| Вибір бази даних | Tree of Thought | Компроміси потребують системного аналізу |
+| Агентне дослідження | ReAct | Інструменти та ітеративні міркування |
+| Експертне рев'ю з контекстом | RACE | Роль + передісторія + планка результату |
+| Фінансовий розрахунок | Plan-and-Solve (PS+) | Без прикладів + виписування змінних |
+| Розрахунок, де помилка дорога | Self-Consistency | Кілька незалежних розв'язків, голосування |
+| Багатоетапне технічне запитання | Least-to-Most | Залежності розв'язуються по черзі |
+| Запитання про архітектурні принципи | Step-Back | Спершу перші принципи |
+| Структурована документація чи звіт | Skeleton of Thought | Спершу план, потім розгортання |
+| A/B-варіанти маркетингового тексту | CRISPE | Компонент Experiment дає варіанти |
+| Бізнес-стратегія з KPI | BROKE | Key Results + самокритика Evolve |
+| Медичний чи комплаєнс-контент | CARE | Явні правила та стандарти якості |
+| Покращити якість будь-якого результату | Self-Refine | Відгук за кількома вимірами + доопрацювання |
+| Дотримання вимог простої мови | CAI Critique-Revise | Критика за принципом |
+| Стрес-тест стратегії | Devil's Advocate | Найсильніший контраргумент |
+| Аналіз ризиків проєкту | Pre-Mortem | Припущений провал → причини |
+| Перевірка логіки з багатьма умовами | RCoT | Зворотна реконструкція запитання |
+| Фактчекінг довідки чи огляду | Chain-of-Verification | Кожне твердження перевіряється окремо |
+| Відновити втрачений промпт | RPEF | Результат → шаблон |
+| Вимоги неясні від початку | Reverse Role Prompting | ШІ спершу вас розпитує |
 
 ---
 
-## Framework Selection Guide
-
-### Decision Tree
-
-```
-Are you transforming existing content (rewrite, refactor, convert)?
-├─ YES → BAB (Before, After, Bridge)
-└─ NO ↓
-
-Is it an agentic/tool-use task?
-├─ YES → ReAct (Thought-Action-Observation cycles)
-└─ NO ↓
-
-Is it a decision between multiple approaches?
-├─ YES → Tree of Thought (branching exploration)
-└─ NO ↓
-
-Is it content/writing focused with audience and tone?
-├─ YES → CO-STAR
-└─ NO ↓
-
-Is it a multi-step process with methodology?
-├─ YES → RISEN
-└─ NO ↓
-
-Is it a data transformation (input → output)?
-├─ YES → RISE-IE
-└─ NO ↓
-
-Does it need reference examples?
-├─ YES → RISE-IX
-└─ NO ↓
-
-Does it need explicit dos/don'ts?
-├─ YES → TIDD-EC
-└─ NO ↓
-
-Is it complex reasoning (one clear path)?
-├─ YES → Chain of Thought
-└─ NO ↓
-
-Does it need iterative refinement?
-├─ YES → Chain of Density
-└─ NO ↓
-
-Is it a numerical/calculation problem (zero-shot)?
-├─ YES → Plan-and-Solve PS+
-└─ NO ↓
-
-Is it compositional / multi-hop (answer A needed before B)?
-├─ YES → Least-to-Most
-└─ NO ↓
-
-Does it need first-principles reasoning?
-├─ YES → Step-Back Prompting
-└─ NO ↓
-
-Is it structured long-form content (multiple semi-independent sections)?
-├─ YES → Skeleton of Thought
-└─ NO ↓
-
-Do you need to recover a prompt from an existing output?
-├─ YES → RPEF (Reverse Prompt Engineering)
-└─ NO ↓
-
-Do you need to clarify requirements before starting?
-├─ YES → Reverse Role Prompting (AI interviews you first)
-└─ NO ↓
-
-Do you need to critique, stress-test, or verify something?
-├─ General quality improvement → Self-Refine
-├─ Align to explicit principle → CAI Critique-Revise
-├─ Find opposing argument → Devil's Advocate
-├─ Find failure modes → Pre-Mortem
-└─ Verify conditions weren't missed → RCoT
-
-Is it a simple task? Choose by primary driver:
-├─ Expert role matters most → RTF
-├─ Situational context matters most → CTF
-├─ Need role + context + outcome bar → RACE
-├─ Business deliverable with KPIs → BROKE
-├─ Want multiple variants to compare → CRISPE
-├─ Have explicit rules/constraints → CARE
-└─ Ultra-minimal, one-off → APE
-```
-
-### Quick Reference
-
-| Your Task | Recommended Framework | Why |
-|-----------|----------------------|-----|
-| Write blog post | CO-STAR | Audience and tone critical |
-| Code review process | RISEN | Multi-step with constraints |
-| Analyze CSV data | RISE-IE | Clear input→output transformation |
-| Generate with examples | RISE-IX | Need reference samples |
-| Generate secure code | TIDD-EC | Explicit dos/don'ts needed |
-| Debug logic error | Chain of Thought | Requires reasoning steps |
-| Compress explanation | Chain of Density | Iterative refinement |
-| Simple conversion | RTF | Straightforward, expertise-driven |
-| Mid-project update | CTF | Background is the key driver |
-| Summarize a meeting | APE | Ultra-minimal, one-off |
-| Refactor existing code | BAB | Clear before/after transformation |
-| Rewrite copy for new audience | BAB | Current content → desired state |
-| Architecture decision | Tree of Thought | Multiple approaches to compare |
-| Choose database tech | Tree of Thought | Trade-offs need systematic analysis |
-| Agentic research task | ReAct | Tool use with iterative reasoning |
-| Expert review with context | RACE | Role + background + outcome bar |
-| Financial calculation | Plan-and-Solve (PS+) | Zero-shot + variable extraction |
-| Multi-hop technical question | Least-to-Most | Dependencies must be solved in order |
-| Architecture principle question | Step-Back | Abstract to first principles first |
-| Write structured docs/report | Skeleton of Thought | Outline first, expand second |
-| Marketing copy A/B options | CRISPE | Experiment component generates variants |
-| Business strategy with KPIs | BROKE | Key Results + Evolve self-critique |
-| Healthcare/compliance content | CARE | Explicit rules and quality standards |
-| Improve any output quality | Self-Refine | Multi-dimensional feedback + refine loop |
-| Enforce plain language standard | CAI Critique-Revise | Principle-based critique |
-| Stress-test a strategy | Devil's Advocate | Strongest opposing argument |
-| Project risk analysis | Pre-Mortem | Assumed failure → backward causes |
-| Multi-condition logic verification | RCoT | Backward reconstruction cross-check |
-| Lost/need to recover a prompt | RPEF | Output → reconstructed template |
-| Requirements unclear upfront | Reverse Role Prompting | AI interviews you first |
-
----
-
-## Project Structure
+## Структура проєкту
 
 ```
 prompt-architect/
-│
-├── README.md                          # This file
-├── LICENSE                            # MIT License
-│
-└── prompt-architect/                  # The skill
-    ├── SKILL.md                       # Core skill instructions
-    │
-    ├── references/                    # Framework Documentation
-    │   └── frameworks/                # Loaded on-demand
-    │       ├── co-star.md             # CO-STAR reference (600+ lines)
-    │       ├── risen.md               # RISEN reference (600+ lines)
-    │       ├── rise.md                # RISE (IE/IX) reference (700+ lines)
-    │       ├── tidd-ec.md             # TIDD-EC reference (600+ lines)
-    │       ├── ctf.md                 # CTF reference
-    │       ├── rtf.md                 # RTF reference (500+ lines)
-    │       ├── ape.md                 # APE reference
-    │       ├── bab.md                 # BAB reference
-    │       ├── race.md                # RACE reference
-    │       ├── crispe.md              # CRISPE reference
-    │       ├── broke.md               # BROKE reference
-    │       ├── care.md                # CARE reference
-    │       ├── tree-of-thought.md     # Tree of Thought reference
-    │       ├── react.md               # ReAct reference
-    │       ├── skeleton-of-thought.md # Skeleton of Thought reference (ICLR 2024)
-    │       ├── step-back.md           # Step-Back Prompting reference (Google DeepMind)
-    │       ├── least-to-most.md       # Least-to-Most reference (Google Brain)
-    │       ├── plan-and-solve.md      # Plan-and-Solve PS+ reference (ACL 2023)
-    │       ├── chain-of-thought.md    # CoT reference (500+ lines)
-    │       ├── chain-of-density.md    # CoD reference (500+ lines)
-    │       ├── self-refine.md         # Self-Refine (NeurIPS 2023)
-    │       ├── cai-critique-revise.md # CAI Critique-Revise (Anthropic 2022)
-    │       ├── devils-advocate.md     # Devil's Advocate (ACM IUI 2024)
-    │       ├── pre-mortem.md          # Pre-Mortem (Gary Klein)
-    │       ├── rcot.md                # Reverse Chain-of-Thought
-    │       ├── rpef.md                # Reverse Prompt Engineering (EMNLP 2025)
-    │       └── reverse-role.md        # AI-Led Interview / FATA (arXiv 2025)
-    │
-    └── assets/
-        └── templates/                 # Framework Templates
-            ├── co-star_template.txt
-            ├── risen_template.txt
-            ├── rise-ie_template.txt
-            ├── rise-ix_template.txt
-            ├── tidd-ec_template.txt
-            ├── ctf_template.txt
-            ├── rtf_template.txt
-            ├── ape_template.txt
-            ├── bab_template.txt
-            ├── race_template.txt
-            ├── crispe_template.txt
-            ├── broke_template.txt
-            ├── care_template.txt
-            ├── tree-of-thought_template.txt
-            ├── react_template.txt
-            ├── skeleton-of-thought_template.txt
-            ├── step-back_template.txt
-            ├── least-to-most_template.txt
-            ├── plan-and-solve_template.txt
-            ├── chain-of-thought_template.txt
-            ├── chain-of-density_template.txt
-            ├── self-refine_template.txt
-            ├── cai-critique-revise_template.txt
-            ├── devils-advocate_template.txt
-            ├── pre-mortem_template.txt
-            ├── rcot_template.txt
-            ├── rpef_template.txt
-            ├── reverse-role_template.txt
-            └── hybrid_template.txt
+├── README.md                     # Цей файл
+├── LICENSE                       # Ліцензія MIT
+├── CHANGELOG.md                  # Історія змін
+├── package.json                  # Метадані та npm-скрипти
+├── .claude-plugin/               # Маніфести плагіна Claude Code
+│   ├── plugin.json
+│   └── marketplace.json
+├── adapters/                     # Для інструментів без Agent Skills
+│   ├── README.md
+│   ├── system-prompt.md          # Системний промпт для будь-якого LLM
+│   └── for-windsurf.md           # Правила для Windsurf
+├── scripts/
+│   ├── install.js                # Інсталятор для агентів
+│   ├── build-skill.js            # Збирання .zip / .skill
+│   ├── test.js                   # Тести (npm test)
+│   └── validate-skill.js         # Перевірка структури (npm run validate)
+└── skills/
+    └── prompt-architect/         # Сам скіл
+        ├── SKILL.md              # Основні інструкції скіла
+        ├── references/
+        │   ├── frameworks/       # 30 довідників (RISE описує два варіанти), завантажуються за потреби
+        │   └── techniques/
+        │       └── few-shot.md   # Техніка прикладів у контексті
+        └── assets/
+            └── templates/        # 32 шаблони: по одному на кожен із 31 фреймворку + hybrid_template.txt
 ```
 
-**Core Components:**
-- **SKILL.md** - Main skill logic and instructions (intent-based selection system)
-- **Framework Reference Docs** - 30 files covering all 31 frameworks, with examples (RISE documents two variants)
-- **Templates** - 30 ready-to-use structures: one per framework, plus `hybrid_template.txt` for combinations
+**Основні компоненти:**
+- **SKILL.md** — основна логіка й інструкції (вибір фреймворку за наміром)
+- **Довідники фреймворків** — 30 файлів, що охоплюють усі 31 фреймворк, із прикладами (RISE описує два варіанти)
+- **Шаблони** — 32 готові структури: по одній на кожен фреймворк плюс `hybrid_template.txt` для комбінацій
 
 ---
 
-## Documentation
+## Документація
 
-### Framework References
+Детальна документація кожного фреймворку — у `skills/prompt-architect/references/frameworks/`:
 
-Detailed documentation for each framework in `prompt-architect/references/frameworks/`:
+- **co-star.md** — Context, Objective, Style, Tone, Audience, Response
+- **risen.md** — Role, Instructions, Steps, End goal, Narrowing
+- **rise.md** — два варіанти (IE та IX)
+- **tidd-ec.md** — Task type, Instructions, Do, Don't, Examples, Context
+- **ctf.md** — Context, Task, Format
+- **rtf.md** — Role, Task, Format
+- **ape.md** — Action, Purpose, Expectation
+- **bab.md** — Before, After, Bridge
+- **race.md** — Role, Action, Context, Expectation
+- **crispe.md** — Capacity+Role, Insight, Instructions, Personality, Experiment
+- **broke.md** — Background, Role, Objective, Key Results, Evolve
+- **care.md** — Context, Ask, Rules, Examples
+- **tree-of-thought.md** — дослідження кількох гілок розв'язку
+- **react.md** — Reasoning + Acting (агентна робота з інструментами)
+- **skeleton-of-thought.md** — спершу скелет, потім паралельне розгортання
+- **step-back.md** — спершу абстрактні принципи
+- **least-to-most.md** — послідовне розв'язання підзадач
+- **plan-and-solve.md** — тригер PS+ без прикладів
+- **chain-of-thought.md** — покрокові міркування
+- **self-consistency.md** — кілька розв'язків і голосування більшістю
+- **chain-of-density.md** — резюме фіксованої довжини зі зростаючою щільністю
+- **iterative-compression.md** — поступове скорочення до цільової довжини
+- **self-refine.md** — згенерувати → відгук → доопрацювати
+- **cai-critique-revise.md** — критика й доопрацювання за принципом
+- **devils-advocate.md** — найсильніший контраргумент
+- **pre-mortem.md** — припущений провал → аналіз причин
+- **rcot.md** — перевірка через зворотний ланцюжок міркувань
+- **chain-of-verification.md** — незалежна перевірка кожного факту
+- **rpef.md** — зворотна інженерія промпту
+- **reverse-role.md** — інтерв'ю під керівництвом ШІ
 
-- **co-star.md** - Context, Objective, Style, Tone, Audience, Response
-- **risen.md** - Role, Instructions, Steps, End goal, Narrowing
-- **rise.md** - Dual variants (IE & IX)
-- **tidd-ec.md** - Task, Instructions, Do, Don't, Examples, Context
-- **ctf.md** - Context, Task, Format
-- **rtf.md** - Role, Task, Format
-- **ape.md** - Action, Purpose, Expectation
-- **bab.md** - Before, After, Bridge
-- **race.md** - Role, Action, Context, Expectation
-- **crispe.md** - Capacity+Role, Insight, Instructions, Personality, Experiment
-- **broke.md** - Background, Role, Objective, Key Results, Evolve
-- **care.md** - Context, Ask, Rules, Examples
-- **tree-of-thought.md** - Branching multi-path exploration
-- **react.md** - Reasoning + Acting (agentic tool use)
-- **skeleton-of-thought.md** - Skeleton-first parallel expansion (ICLR 2024)
-- **step-back.md** - Abstract to principles first (Google DeepMind, ICLR 2024)
-- **least-to-most.md** - Sequential subproblem solving (Google Brain, ICLR 2023)
-- **plan-and-solve.md** - Zero-shot PS+ trigger (ACL 2023)
-- **chain-of-thought.md** - Step-by-step reasoning
-- **chain-of-density.md** - Iterative refinement
-- **self-refine.md** - Generate → Feedback → Refine (NeurIPS 2023)
-- **cai-critique-revise.md** - Principle-based critique + revision (Anthropic 2022)
-- **devils-advocate.md** - Strongest opposing argument (ACM IUI 2024)
-- **pre-mortem.md** - Assumed failure → backward cause analysis (Gary Klein)
-- **rcot.md** - Reverse Chain-of-Thought verification
-- **rpef.md** - Reverse Prompt Engineering (EMNLP 2025)
-- **reverse-role.md** - AI-Led Interview / FATA (arXiv 2025)
-
----
-
-## Contributing
-
-Contributions are welcome! Here's how you can help:
-
-### Ways to Contribute
-
-1. **Add New Frameworks** - Implement additional prompting frameworks
-2. **Improve Existing Frameworks** - Enhance documentation and examples
-3. **Bug Fixes** - Report and fix issues
-4. **Documentation** - Improve guides and examples
-5. **Testing** - Test with different use cases and report findings
-
-### Adding New Frameworks
-
-1. Research and validate the framework has backing
-2. Create comprehensive framework reference (see existing in `references/frameworks/`)
-3. Add template file in `assets/templates/`
-4. Update SKILL.md framework selection logic
-5. Test with multiple use cases
-6. Submit pull request with examples and rationale
-
-### Contribution Guidelines
-
-**File Structure:**
-```
-New framework contributions should include:
-- references/frameworks/your-framework.md (600+ lines with examples)
-- assets/templates/your-framework_template.txt
-- Updates to SKILL.md framework selection
-- Examples in documentation
-```
-
-**Documentation Standards:**
-- Clear component definitions
-- Multiple use case examples
-- Selection criteria explanation
-- Before/after comparisons
-- Research citations
-
-**Testing Requirements:**
-- Test with 3-5 diverse prompts
-- Verify scoring improves
-- Check framework selection logic
-- Validate template structure
-
-### Pull Request Process
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-framework`)
-3. Make your changes following the guidelines
-4. Test thoroughly with multiple examples
-5. Update relevant documentation
-6. Commit with clear messages
-7. Push to your fork
-8. Submit a Pull Request with:
-   - Clear description of changes
-   - Examples of improvements
-   - Test results
-   - Documentation updates
+Додаткова техніка: **references/techniques/few-shot.md** — коли й як додавати приклади до промпту.
 
 ---
 
-## License
+## Участь у розробці
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Внески вітаються!
 
-### License Summary
+### Як допомогти
 
-**Permissions:**
-- Commercial use
-- Modification
-- Distribution
-- Private use
+1. **Додати нові фреймворки**
+2. **Покращити наявні** — документацію та приклади
+3. **Виправити помилки** — повідомляти й виправляти
+4. **Документація** — покращувати посібники та приклади
+5. **Тестування** — пробувати на різних завданнях і ділитися результатами
 
-**Conditions:**
-- License and copyright notice must be included
+### Додавання нового фреймворку
 
-**Limitations:**
-- No liability
-- No warranty
+1. Переконайтеся, що фреймворк має обґрунтування
+2. Створіть довідник у `skills/prompt-architect/references/frameworks/`
+3. Додайте шаблон у `skills/prompt-architect/assets/templates/`
+4. Оновіть логіку вибору в SKILL.md
+5. Перевірте на кількох різних завданнях
+6. Запустіть `npm test` і `npm run validate`
+7. Надішліть pull request з прикладами та обґрунтуванням
 
----
+### Вимоги до документації
 
-## Support
+- Чіткі визначення компонентів
+- Кілька прикладів застосування
+- Пояснення критеріїв вибору
+- Порівняння «до / після»
+- Посилання на дослідження
 
-### Getting Help
+### Процес pull request
 
-- **Issues** - Report bugs or request features via [GitHub Issues](https://github.com/ckelsoe/prompt-architect/issues)
-- **Documentation** - Check framework references in `references/frameworks/`
-
-### FAQ
-
-**Q: Why isn't the skill activating?**
-A: Ensure the skill folder is in the correct location (`~/.claude/skills/prompt-architect/`) and restart Claude Code.
-
-**Q: Can I use this without Claude Code?**
-A: Yes! Include SKILL.md content in your Claude API system prompt.
-
-**Q: Which framework should I use?**
-A: The skill will recommend one, but check the Framework Selection Guide above.
-
-**Q: Can I add my own framework?**
-A: Yes! See the Contributing section for guidelines.
-
-**Q: Does this work with other LLMs?**
-A: The frameworks are universal, but the skill is optimized for Claude.
+1. Зробіть форк репозиторію
+2. Створіть гілку (`git checkout -b feature/new-framework`)
+3. Внесіть зміни за наведеними вимогами
+4. Ретельно перевірте на кількох прикладах
+5. Оновіть відповідну документацію
+6. Зробіть коміти зі зрозумілими повідомленнями
+7. Надішліть зміни у свій форк
+8. Відкрийте pull request з описом змін, прикладами покращень і результатами тестів
 
 ---
 
-**Transforming your prompts with research-backed frameworks**
+## Ліцензія
+
+Проєкт поширюється за ліцензією MIT — див. файл [LICENSE](LICENSE).
+
+**Дозволено:** комерційне використання, зміни, поширення, приватне використання
+**Умова:** зберігати текст ліцензії та повідомлення про авторські права
+**Обмеження:** без відповідальності, без гарантій
+
+---
+
+## Підтримка
+
+- **Issues** — повідомляйте про помилки та пропонуйте ідеї в [GitHub Issues](https://github.com/ValentynS96/prompt-architect/issues)
+- **Документація** — довідники фреймворків у `skills/prompt-architect/references/frameworks/`
+
+### Часті запитання
+
+**Чому скіл не активується?**
+Перевірте, що папка скіла лежить у `~/.claude/skills/prompt-architect/` (для всіх проєктів) або в `.claude/skills/prompt-architect/` (для одного проєкту), і відкрийте нову сесію. Агент вирішує, чи викликати скіл, за його описом; щоб викликати напевно, почніть повідомлення з `/prompt-architect`.
+
+**Чи можна користуватися без Claude Code?**
+Так. Вставте вміст `adapters/system-prompt.md` у системний промпт будь-якого LLM.
+
+**Який фреймворк обрати?**
+Скіл порекомендує сам, але можна звіритися з [посібником з вибору](#посібник-з-вибору-фреймворку).
+
+**Чи можна додати свій фреймворк?**
+Так, див. розділ [Участь у розробці](#участь-у-розробці).
+
+**Чи працює це з іншими LLM?**
+Фреймворки універсальні, але скіл оптимізовано для Claude.
+
+---
+
+**Перетворюйте свої промпти за допомогою фреймворків, підкріплених дослідженнями**

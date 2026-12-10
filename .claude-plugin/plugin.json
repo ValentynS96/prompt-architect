@@ -3,11 +3,11 @@
   "description": "31-framework prompt engineering skill for analyzing and improving prompts across 7 intent categories",
   "version": "3.5.1",
   "author": {
-    "name": "Charles Kelsoe",
-    "email": "charles@kelsoe.com"
+    "name": "ValentynS96",
+    "url": "https://github.com/ValentynS96"
   },
-  "homepage": "https://github.com/ckelsoe/prompt-architect",
-  "repository": "https://github.com/ckelsoe/prompt-architect",
+  "homepage": "https://github.com/ValentynS96/prompt-architect",
+  "repository": "https://github.com/ValentynS96/prompt-architect",
   "license": "MIT",
   "keywords": [
     "prompt-engineering",

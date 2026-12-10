@@ -42,16 +42,16 @@
     "llm-engineering",
     "prompt-architect"
   ],
-  "author": "Charles Kelsoe <charles@kelsoe.com>",
+  "author": "ValentynS96 (https://github.com/ValentynS96)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ckelsoe/prompt-architect.git"
+    "url": "https://github.com/ValentynS96/prompt-architect.git"
   },
   "bugs": {
-    "url": "https://github.com/ckelsoe/prompt-architect/issues"
+    "url": "https://github.com/ValentynS96/prompt-architect/issues"
   },
-  "homepage": "https://github.com/ckelsoe/prompt-architect#readme",
+  "homepage": "https://github.com/ValentynS96/prompt-architect#readme",
   "bin": {
     "prompt-architect": "scripts/install.js"
   },

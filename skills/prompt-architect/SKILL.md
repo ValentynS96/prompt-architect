@@ -4,9 +4,9 @@ description: Analyzes and improves prompts using 31 frameworks across 7 intent c
 license: MIT
 compatibility: Requires no external dependencies. Works with any Agent Skills compatible tool.
 metadata:
-  author: ckelsoe
+  author: ValentynS96
   version: "3.5.1"
-  homepage: https://github.com/ckelsoe/prompt-architect
+  homepage: https://github.com/ValentynS96/prompt-architect
 ---
 
 # Prompt Architect
